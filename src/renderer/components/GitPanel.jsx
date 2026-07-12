@@ -65,7 +65,8 @@ export default function GitPanel({ projectPath, showToast, editorRules, projectR
   const handleUnstage = async (file) => {
     setSelectedFile(null);
     const r = await window.hermesAPI.gitUnstage(projectPath, file);
-    if (r.error) { showToast(r.error, 'error'); return; }
+    if (!r.ok) { showToast(r.error || '取消暂存失败', 'error'); return; }
+    await new Promise(r => setTimeout(r, 200)); // Let git sync
     await refresh(); setChangesExpanded(true);
   };
   const handleRestore = async (file) => {

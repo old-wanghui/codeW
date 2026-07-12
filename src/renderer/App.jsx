@@ -82,9 +82,28 @@ export default function App() {
       const recent = JSON.parse(localStorage.getItem('codew-recent')||'[]');
       const updated = [dir, ...recent.filter(d=>d!==dir)].slice(0,10);
       localStorage.setItem('codew-recent', JSON.stringify(updated));
+      // Save editor state
+      sessionStorage.setItem('codew-project', dir);
+      sessionStorage.setItem('codew-panel-open', '1');
       showToast(`已打开: ${dir}`);
     }
   };
+
+  // Restore editor state on mount
+  useEffect(() => {
+    const saved = sessionStorage.getItem('codew-project');
+    const panelOpen = sessionStorage.getItem('codew-panel-open');
+    if (saved && panelOpen === '1') {
+      setProjectPath(saved);
+      setCodePanelOpen(true);
+    }
+  }, []);
+
+  // Auto-save editor state
+  useEffect(() => {
+    if (projectPath) sessionStorage.setItem('codew-project', projectPath);
+    sessionStorage.setItem('codew-panel-open', codePanelOpen ? '1' : '0');
+  }, [projectPath, codePanelOpen]);
 
   const handleSelectFile = async (filePath) => {
     const name = filePath.split(/[/\\]/).pop();
