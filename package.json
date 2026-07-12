@@ -1,0 +1,88 @@
+{
+  "name": "hermes-desktop",
+  "version": "1.0.0",
+  "description": "Hermes AI Agent - Windows Desktop Application",
+  "main": "src/main/index.js",
+  "author": "Hermes Desktop",
+  "license": "MIT",
+  "scripts": {
+    "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron . --dev\"",
+    "build": "vite build && electron-builder --config.win.signAndEditExecutable=false",
+    "build:win": "vite build && electron-builder --win --config.win.signAndEditExecutable=false",
+    "build:win:portable": "vite build && electron-builder --win portable --config.win.signAndEditExecutable=false",
+    "preview": "vite preview",
+    "postinstall": "electron-builder install-app-deps",
+    "rebuild": "@electron/rebuild -f -w better-sqlite3"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "better-sqlite3": "^11.6.0",
+    "electron-store": "^8.2.0",
+    "highlight.js": "^11.10.0",
+    "marked": "^14.1.0",
+    "monaco-editor": "^0.55.1",
+    "uuid": "^10.0.0"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^4.2.0",
+    "@vitejs/plugin-react": "^4.3.2",
+    "concurrently": "^9.0.1",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.7",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^5.4.10",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "com.hermes-desktop.app",
+    "productName": "Hermes Desktop",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "src/main/**/*",
+      "src/preload/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "python",
+        "to": "python",
+        "filter": [
+          "**/*",
+          "!*.zip",
+          "!get-pip.py"
+        ]
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
